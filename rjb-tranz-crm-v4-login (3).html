@@ -1,0 +1,443 @@
+<!-- RJB-TRANZ CRM v4 · Login + Activity Tracking -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RJB-TRANZ CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --brand-deep:#160c85; --brand-light:#192bc2; --accent-yellow:#ffc107; --accent-orange:#fc7d14;
+    --bg:#f5f3f0; --paper:#ffffff; --ink:#0a0a0a; --muted:#6a6a6a; --line:#e0e0e0;
+    --ok:#1f9d63; --ok-bg:#e3f5ec; --warn:#c98a14; --warn-bg:#fbefd2; --bad:#c1462e; --bad-bg:#fae3dd;
+    --shadow:0 2px 8px rgba(22,12,133,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Manrope",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh}
+  h1,h2,h3,.brand{font-family:"Bricolage Grotesque",sans-serif}
+
+  /* LOGIN PAGE */
+  .login-page{position:fixed;inset:0;background:linear-gradient(135deg,var(--brand-deep) 0%,var(--brand-light) 100%);
+    display:flex;align-items:center;justify-content:center;padding:20px;z-index:9999}
+  .login-card{background:var(--paper);border-radius:24px;padding:44px 40px;box-shadow:0 20px 60px rgba(22,12,133,.25);
+    max-width:420px;width:100%;text-align:center}
+  .login-card .logo{font-family:"Bricolage Grotesque";font-size:32px;font-weight:800;letter-spacing:-1px;margin-bottom:8px}
+  .login-card .logo .dot{color:var(--accent-yellow)}
+  .login-card .tagline{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);
+    margin-bottom:32px;font-weight:700}
+  .login-card h2{font-size:22px;font-weight:800;margin-bottom:28px;color:var(--ink)}
+  .login-card label{display:block;font-size:13px;font-weight:700;margin-bottom:8px;text-align:left;color:var(--ink);text-transform:uppercase;letter-spacing:.5px}
+  .login-card input{width:100%;font-family:inherit;font-size:15px;padding:14px 16px;border:2px solid var(--line);
+    border-radius:12px;background:#fafaf8;color:var(--ink);margin-bottom:18px;transition:.2s}
+  .login-card input:focus{outline:none;border-color:var(--brand-light);background:#fff;box-shadow:0 0 0 4px rgba(25,43,194,.12)}
+  .login-card .btn-login{width:100%;background:var(--accent-yellow);color:var(--brand-deep);font-weight:900;font-size:15px;
+    padding:15px;border-radius:12px;border:none;cursor:pointer;transition:.2s;text-transform:uppercase;letter-spacing:1px}
+  .login-card .btn-login:hover{background:#ffb800;transform:translateY(-2px)}
+  .login-card .btn-login:active{transform:translateY(0)}
+  .login-err{color:var(--bad);font-size:12px;margin-top:-12px;margin-bottom:12px;display:none}
+
+  /* MAIN APP */
+  .app-container{display:flex;min-height:100vh}
+  .side{width:260px;background:linear-gradient(180deg,var(--brand-deep),#0f0966);color:#e8e0f5;flex-shrink:0;
+    display:flex;flex-direction:column;padding:28px 18px;position:sticky;top:0;height:100vh;overflow-y:auto}
+  .side-top{flex:1}
+  .brand{font-size:28px;font-weight:800;letter-spacing:-1px;color:#fff;line-height:1}
+  .brand .dot{color:var(--accent-yellow)}
+  .tagline{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#b0a0d5;margin-top:2px;font-weight:700}
+  .user-info{background:rgba(255,255,255,.1);border-radius:12px;padding:14px;margin-top:32px;font-size:12px;line-height:1.6;color:#d0c5e8}
+  .user-info .label{font-weight:700;color:#fff;margin-bottom:4px}
+  .nav{margin-top:36px;display:flex;flex-direction:column;gap:6px}
+  .nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px;
+    border-radius:12px;color:#cfc8e8;font-weight:600;font-size:14px;transition:.18s}
+  .nav button:hover{background:rgba(255,255,255,.08);color:#fff}
+  .nav button.active{background:var(--accent-yellow);color:var(--brand-deep);font-weight:800}
+  .nav .ic{width:18px;height:18px;flex-shrink:0}
+  .side-foot{margin-top:auto;padding-top:20px;border-top:1px solid rgba(255,255,255,.2);font-size:10px;color:#8a7eb0;line-height:1.6}
+  .btn-logout{all:unset;cursor:pointer;width:100%;background:var(--bad);color:#fff;font-weight:700;font-size:12px;
+    padding:11px 14px;border-radius:10px;text-align:center;margin-top:12px;transition:.18s}
+  .btn-logout:hover{background:#a83820}
+
+  .main{flex:1;padding:36px 44px;max-width:1220px;overflow-y:auto}
+  .head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:28px;flex-wrap:wrap;gap:16px}
+  .head h1{font-size:32px;font-weight:800;letter-spacing:-.8px}
+  .head p{color:var(--muted);font-size:14px;margin-top:4px}
+  .view{display:none;animation:fade .35s ease}
+  .view.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:var(--shadow);margin-bottom:24px}
+  .panel h2{font-size:19px;font-weight:800;margin-bottom:4px;letter-spacing:-.4px}
+  .panel .desc{font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.5}
+
+  .formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px}
+  label{display:block;font-size:12px;font-weight:700;color:var(--ink);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+  input,select,textarea{width:100%;font-family:inherit;font-size:14px;padding:12px 14px;border:1px solid var(--line);
+    border-radius:11px;background:#fafaf8;color:var(--ink);transition:.15s}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand-light);background:#fff;box-shadow:0 0 0 3px rgba(25,43,194,.08)}
+  .btn{all:unset;cursor:pointer;background:var(--brand-deep);color:#fff;font-weight:800;font-size:14px;
+    padding:13px 24px;border-radius:11px;text-align:center;transition:.18s;display:inline-block}
+  .btn:hover{background:var(--brand-light);transform:translateY(-1px)}
+  .btn.yellow{background:var(--accent-yellow);color:var(--brand-deep)}
+  .btn.yellow:hover{background:#ffb800}
+  .row-actions{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:26px}
+  .card{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .card::after{content:"";position:absolute;right:-30px;top:-30px;width:100px;height:100px;border-radius:50%;background:rgba(255,193,7,.08)}
+  .card .lab{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+  .card .val{font-family:"Bricolage Grotesque";font-size:36px;font-weight:800;letter-spacing:-1px;margin-top:8px;position:relative;z-index:1;color:var(--brand-deep)}
+  .card .sub{font-size:12px;color:var(--muted);margin-top:4px}
+
+  .quick{background:linear-gradient(135deg,rgba(25,43,194,.04),rgba(255,193,7,.04));border:2px dashed var(--brand-light)}
+  .quick textarea{min-height:100px;resize:vertical;font-family:ui-monospace,monospace;font-size:13px;background:#fff}
+
+  .corridor-tabs{display:flex;gap:8px;margin-bottom:22px;border-bottom:2px solid var(--line);padding-bottom:0}
+  .corridor-tab{all:unset;cursor:pointer;padding:14px 20px;font-weight:700;font-size:14px;color:var(--muted);
+    border-bottom:3px solid transparent;transition:.18s;position:relative;bottom:-2px}
+  .corridor-tab:hover{color:var(--brand-deep)}
+  .corridor-tab.active{color:var(--brand-deep);border-bottom-color:var(--accent-yellow)}
+
+  .toolbar{display:flex;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+  .search{max-width:280px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:800;
+    padding:0 14px 12px;border-bottom:2px solid var(--line)}
+  td{padding:14px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tbody tr{transition:.12s}
+  tbody tr:hover{background:#fafaf8}
+  .pill{display:inline-block;padding:5px 12px;border-radius:99px;font-size:11px;font-weight:700}
+  .pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.bad{background:var(--bad-bg);color:var(--bad)}
+  .nm{font-weight:700} .mono{font-variant-numeric:tabular-nums}
+  .act{all:unset;cursor:pointer;font-size:15px;line-height:1;padding:6px 8px;border-radius:7px;color:var(--muted);transition:.12s}
+  .act:hover{background:rgba(25,43,194,.08);color:var(--brand-deep)}
+  .act.del:hover{background:var(--bad-bg);color:var(--bad)}
+  .empty{text-align:center;color:var(--muted);padding:40px 0;font-size:14px}
+  .empty b{color:var(--ink)}
+
+  .toast{position:fixed;bottom:28px;right:28px;background:var(--brand-deep);color:#fff;padding:14px 20px;border-radius:12px;
+    font-weight:700;font-size:14px;box-shadow:var(--shadow);opacity:0;transform:translateY(12px);transition:.3s;z-index:99}
+  .toast.show{opacity:1;transform:none}
+  @media(max-width:900px){.side{width:70px;padding:18px 10px}.brand,.tagline,.nav button span,.side-foot,.user-info{display:none}
+    .nav button{justify-content:center}.main{padding:24px 18px}}
+</style>
+
+<!-- LOGIN PAGE -->
+<div class="login-page" id="loginPage">
+  <div class="login-card">
+    <div class="logo">RJB<span class="dot">·</span>TRANZ</div>
+    <div class="tagline">Swift Transactions · Superior Rates</div>
+    <h2>CRM Access</h2>
+    <label for="loginName">Your Name</label>
+    <input id="loginName" type="text" placeholder="e.g. Bash, Upside..." autofocus>
+    <label for="loginPass">Password</label>
+    <input id="loginPass" type="password" placeholder="Enter password">
+    <div class="login-err" id="loginErr">Incorrect password</div>
+    <button class="btn-login" onclick="attemptLogin()">Sign In</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app-container" id="appContainer" style="display:none">
+  <div class="side">
+    <div class="side-top">
+      <div class="brand">RJB<span class="dot">·</span>TRANZ</div>
+      <div class="tagline">Swift Transactions<br>Superior Rates</div>
+      <div class="user-info">
+        <div class="label">Logged in as</div>
+        <div id="currentUser" style="font-size:13px;font-weight:700;color:#fff">Bash</div>
+      </div>
+      <nav class="nav">
+        <button class="active" data-v="dash"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Dashboard</span></button>
+        <button data-v="cust"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><path d="M16 6.2a3 3 0 0 1 0 5.6M17.5 20a5.5 5.5 0 0 0-2.6-4.7"/></svg><span>Clients</span></button>
+        <button data-v="txn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg><span>Transfers</span></button>
+        <button data-v="activity"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg><span>Activity</span></button>
+      </nav>
+    </div>
+    <div class="side-foot">
+      Two corridors · Configurable rates · Real-time profit · Built by RJB-TRANZ
+      <button class="btn-logout" onclick="logout()">Sign Out</button>
+    </div>
+  </div>
+
+  <main class="main">
+    <!-- DASHBOARD -->
+    <section class="view active" id="dash">
+      <div class="head"><div><h1>Dashboard</h1><p>Track profit and volume across both corridors.</p></div></div>
+      <h2 style="color:var(--brand-deep);margin:24px 0 12px;font-size:18px">GHS → NGN</h2>
+      <div class="cards" id="cards-gn"></div>
+      <h2 style="color:var(--brand-deep);margin:24px 0 12px;font-size:18px">NGN → GHS</h2>
+      <div class="cards" id="cards-ng"></div>
+    </section>
+
+    <!-- CLIENTS -->
+    <section class="view" id="cust">
+      <div class="head"><div><h1>Clients</h1><p>Manage your client list.</p></div></div>
+      <div class="panel quick">
+        <h2>Quick add</h2>
+        <textarea id="q_paste" placeholder="Name: ...&#10;Phone: ..."></textarea>
+        <div class="row-actions"><button class="btn yellow" onclick="quickAdd()">Add</button></div>
+      </div>
+      <div class="panel">
+        <h2>Add client</h2>
+        <div class="formgrid">
+          <div><label>Name *</label><input id="c_name"></div>
+          <div><label>Phone *</label><input id="c_phone"></div>
+          <div><label>Email</label><input id="c_email"></div>
+          <div><label>Country</label><select id="c_country"><option>Ghana</option><option>Nigeria</option><option>UAE</option><option>China</option><option>Other</option></select></div>
+        </div>
+        <div class="row-actions"><button class="btn yellow" onclick="saveClient()">+ Add</button></div>
+      </div>
+      <div class="panel">
+        <div class="toolbar"><h2>Clients</h2><input class="search" id="c_search" placeholder="Search..." oninput="renderClients()"></div>
+        <table><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Country</th><th>Joined</th><th></th></tr></thead>
+          <tbody id="clientRows"></tbody></table>
+      </div>
+    </section>
+
+    <!-- TRANSFERS -->
+    <section class="view" id="txn">
+      <div class="head"><div><h1>Transfers</h1><p>Track transactions by corridor.</p></div></div>
+      
+      <div id="tab-gn">
+        <h2 style="color:var(--brand-deep);margin:0 0 16px;font-size:18px;padding:0 0 12px;border-bottom:2px solid var(--accent-yellow)">₵ GHS → NGN ₦</h2>
+        <div class="panel quick">
+          <h2>Quick add</h2>
+          <textarea id="qp-gn" placeholder="Paste: Kofi sent 1000 GHS, received 108690 NGN, completed"></textarea>
+          <div class="row-actions"><button class="btn yellow" onclick="quickAddTxn('gn')">Add</button></div>
+        </div>
+        <div class="panel">
+          <h2>Log transfer</h2>
+          <div class="formgrid">
+            <div><label>Client *</label><select id="t-gn-client"></select></div>
+            <div><label>GHS sent *</label><input id="t-gn-ghs" type="number" oninput="calcNgn('gn')"></div>
+            <div><label>Rate</label><input id="t-gn-rate" type="number" step="0.01" placeholder="9.2" oninput="calcNgn('gn')"></div>
+            <div><label>NGN received</label><input id="t-gn-ngn" type="number" placeholder="auto"></div>
+            <div><label>Status</label><select id="t-gn-status"><option value="ok">Completed</option><option value="warn">Pending</option></select></div>
+            <div><label>Date</label><input id="t-gn-date" type="date"></div>
+          </div>
+          <div class="row-actions"><button class="btn yellow" onclick="saveTxn('gn')">+ Log</button></div>
+        </div>
+        <div class="panel">
+          <div class="toolbar"><h2>Transactions</h2><input class="search" id="t-gn-search" placeholder="Search..." oninput="renderTxns('gn')"></div>
+          <table><thead><tr><th>Date</th><th>Client</th><th>₵ Sent</th><th>₦ Received</th><th>Profit ₵</th><th>Status</th><th></th></tr></thead>
+            <tbody id="t-gn-rows"></tbody></table>
+        </div>
+      </div>
+
+      <div id="tab-ng" style="display:none">
+        <h2 style="color:var(--brand-deep);margin:0 0 16px;font-size:18px;padding:0 0 12px;border-bottom:2px solid var(--accent-orange)">₦ NGN → GHS ₵</h2>
+        <div class="panel quick">
+          <h2>Quick add</h2>
+          <textarea id="qp-ng" placeholder="Paste: Aisha sent 500000 NGN, received 4400 GHS, completed"></textarea>
+          <div class="row-actions"><button class="btn yellow" onclick="quickAddTxn('ng')">Add</button></div>
+        </div>
+        <div class="panel">
+          <h2>Log transfer</h2>
+          <div class="formgrid">
+            <div><label>Client *</label><select id="t-ng-client"></select></div>
+            <div><label>NGN sent *</label><input id="t-ng-ngn" type="number" oninput="calcGhs('ng')"></div>
+            <div><label>Rate</label><input id="t-ng-rate" type="number" step="0.01" placeholder="8.8" oninput="calcGhs('ng')"></div>
+            <div><label>GHS received</label><input id="t-ng-ghs" type="number" placeholder="auto"></div>
+            <div><label>Status</label><select id="t-ng-status"><option value="ok">Completed</option><option value="warn">Pending</option></select></div>
+            <div><label>Date</label><input id="t-ng-date" type="date"></div>
+          </div>
+          <div class="row-actions"><button class="btn yellow" onclick="saveTxn('ng')">+ Log</button></div>
+        </div>
+        <div class="panel">
+          <div class="toolbar"><h2>Transactions</h2><input class="search" id="t-ng-search" placeholder="Search..." oninput="renderTxns('ng')"></div>
+          <table><thead><tr><th>Date</th><th>Client</th><th>₦ Sent</th><th>₵ Received</th><th>Profit ₵</th><th>Status</th><th></th></tr></thead>
+            <tbody id="t-ng-rows"></tbody></table>
+        </div>
+      </div>
+
+      <div class="corridor-tabs" style="position:fixed;top:36px;right:44px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:4px;z-index:10">
+        <button class="corridor-tab active" onclick="switchTab('gn')">GHS → NGN</button>
+        <button class="corridor-tab" onclick="switchTab('ng')">NGN → GHS</button>
+      </div>
+    </section>
+
+    <!-- ACTIVITY LOG -->
+    <section class="view" id="activity">
+      <div class="head"><div><h1>Login Activity</h1><p>See who accessed the CRM and when.</p></div></div>
+      <div class="panel">
+        <table><thead><tr><th>Time</th><th>User</th><th>Action</th></tr></thead>
+          <tbody id="activityRows"></tbody></table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PASSWORD='RJBTRANZCRM26';
+const _mem={}; 
+const DB={ async get(k){ try{const r=await window.storage.get(k);return r?JSON.parse(r.value):[];}catch(e){return _mem[k]?JSON.parse(_mem[k]):[];} },
+  async set(k,v){ const s=JSON.stringify(v); _mem[k]=s; try{await window.storage.set(k,s);}catch(e){} }
+};
+
+let currentUser=null, clients=[], txns_gn=[], txns_ng=[], activity=[];
+let rates={gn:9.2,ng:8.8}, margins={gn:0.15,ng:0.2};
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+
+function attemptLogin(){ const name=($('loginName').value||'').trim(), pass=$('loginPass').value;
+  if(!name){toast('Enter your name');$('loginName').focus();return;}
+  if(pass!==PASSWORD){$('loginErr').style.display='block'; $('loginPass').value=''; $('loginPass').focus(); return;}
+  $('loginErr').style.display='none';
+  currentUser=name;
+  addActivity(name,'login');
+  $('loginPage').style.display='none';
+  $('appContainer').style.display='flex';
+  $('currentUser').textContent=name;
+  load();
+}
+function logout(){ if(!confirm('Sign out?'))return;
+  addActivity(currentUser,'logout');
+  currentUser=null;
+  $('appContainer').style.display='none';
+  $('loginPage').style.display='flex';
+  $('loginName').value=''; $('loginPass').value='';
+  $('loginName').focus();
+}
+function addActivity(user,action){ const now=new Date();
+  const timestamp=now.toLocaleDateString('en-GB')+' '+now.toLocaleTimeString('en-GB');
+  activity.push({user,action,timestamp});
+  DB.set('crm:activity',activity);
+  renderActivity();
+}
+function renderActivity(){ const tb=$('activityRows');
+  if(!activity.length){tb.innerHTML=`<tr><td colspan="3"><div class="empty">No activity yet.</div></td></tr>`;return;}
+  tb.innerHTML=activity.slice().reverse().map(a=>`<tr><td class="mono" style="font-size:12px">${a.timestamp}</td>
+    <td style="font-weight:700">${a.user}</td><td><span class="pill ${a.action==='login'?'ok':'bad'}">${a.action==='login'?'Signed in':'Signed out'}</span></td></tr>`).join('');
+}
+
+async function load(){ clients=await DB.get('crm:clients'); txns_gn=await DB.get('crm:txns_gn'); txns_ng=await DB.get('crm:txns_ng');
+  activity=await DB.get('crm:activity');
+  $('t-gn-date').value=new Date().toISOString().slice(0,10);
+  $('t-ng-date').value=new Date().toISOString().slice(0,10);
+  renderAll();
+}
+
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); $(b.dataset.v).classList.add('active');
+});
+
+function calcNgn(c){ const g=parseFloat($('t-'+c+'-ghs').value), r=parseFloat($('t-'+c+'-rate').value);
+  const n=(g&&r)?Math.floor((g/r)*1000/10)*10:'';
+  $('t-'+c+'-ngn').value=n;
+}
+function calcGhs(c){ const n=parseFloat($('t-'+c+'-ngn').value), r=parseFloat($('t-'+c+'-rate').value);
+  const g=(n&&r)?Math.round((n/1000)*r*100)/100:'';
+  $('t-'+c+'-ghs').value=g;
+}
+
+function saveClient(){ const name=($('c_name').value||'').trim(), phone=($('c_phone').value||'').trim();
+  if(!name||!phone){toast('Name and phone required');return;}
+  if(clients.some(c=>c.phone===phone)){toast('Phone exists');return;}
+  clients.push({name,phone,email:$('c_email').value.trim(),country:$('c_country').value,joined:new Date().toISOString()});
+  DB.set('crm:clients',clients); ['c_name','c_phone','c_email'].forEach(i=>$(i).value=''); toast('Added'); renderAll();
+}
+function quickAdd(){ const text=$('q_paste').value.trim(); if(!text){toast('Paste first');return;}
+  const parseField=(t,l)=>{for(const x of l){ const m=t.match(new RegExp('^\\s*'+x+'\\s*[:\\-]\\s*(.+)$','im')); if(m&&m[1].trim())return m[1].trim(); } return '';};
+  const name=parseField(text,['name']), phone=parseField(text,['phone']);
+  if(!name||!phone){toast('Need name and phone');return;}
+  if(clients.some(c=>c.phone===phone)){toast('Exists');return;}
+  clients.push({name,phone,email:parseField(text,['email']),country:parseField(text,['country'])||'Ghana',joined:new Date().toISOString()});
+  DB.set('crm:clients',clients); $('q_paste').value=''; toast('Added'); renderAll();
+}
+function renderClients(){ const q=($('c_search').value||'').toLowerCase();
+  const list=clients.filter(c=>(c.name+c.phone).toLowerCase().includes(q));
+  const tb=$('clientRows');
+  if(!list.length){tb.innerHTML=`<tr><td colspan="6"><div class="empty">No clients.</div></td></tr>`;return;}
+  tb.innerHTML=list.map(c=>`<tr><td class="nm">${c.name}</td><td class="mono">${c.phone}</td><td>${c.email||'—'}</td>
+    <td>${c.country}</td><td class="mono">${new Date(c.joined).toLocaleDateString('en-GB')}</td>
+    <td><button class="act del" onclick="delClient('${c.phone}')" title="Remove">×</button></td></tr>`).join('');
+}
+function delClient(ph){ if(!confirm('Remove?'))return; clients=clients.filter(c=>c.phone!==ph); DB.set('crm:clients',clients); renderAll(); }
+
+function saveTxn(c){ const phone=$('t-'+c+'-client').value;
+  if(c==='gn'){ const g=parseFloat($('t-gn-ghs').value); if(!phone||!g){toast('Required');return;}
+    const n=parseFloat($('t-gn-ngn').value), r=parseFloat($('t-gn-rate').value)||rates.gn;
+    txns_gn.push({phone,ghs:g,ngn:n,rate:r,status:$('t-gn-status').value,date:$('t-gn-date').value,ts:Date.now()});
+    DB.set('crm:txns_gn',txns_gn); ['t-gn-ghs','t-gn-ngn','t-gn-rate'].forEach(i=>$(i).value=''); toast('Logged'); renderAll();
+  } else { const n=parseFloat($('t-ng-ngn').value); if(!phone||!n){toast('Required');return;}
+    const g=parseFloat($('t-ng-ghs').value), r=parseFloat($('t-ng-rate').value)||rates.ng;
+    txns_ng.push({phone,ngn:n,ghs:g,rate:r,status:$('t-ng-status').value,date:$('t-ng-date').value,ts:Date.now()});
+    DB.set('crm:txns_ng',txns_ng); ['t-ng-ngn','t-ng-ghs','t-ng-rate'].forEach(i=>$(i).value=''); toast('Logged'); renderAll();
+  }
+}
+function quickAddTxn(c){ const text=$(c==='gn'?'qp-gn':'qp-ng').value.trim(); if(!text){toast('Paste');return;}
+  const parseVal=t=>{const m=t.match(/(\d+(?:\.\d+)?)/); return m?parseFloat(m[1]):0;};
+  const status=text.toLowerCase().includes('pending')?'warn':'ok';
+  if(c==='gn'){ const g=parseVal(text.match(/sent[^,]*(\d+)/i)?.[0]||text);
+    if(!g){toast('No amount');return;}
+    const clients_list=$('t-gn-client').querySelectorAll('option');
+    const client_phone=clients_list.length>1?clients_list[1].value:'';
+    if(!client_phone){toast('Add client first');return;}
+    const n=parseVal(text.match(/receive[^,]*(\d+)/i)?.[0]||text);
+    txns_gn.push({phone:client_phone,ghs:g,ngn:n,rate:rates.gn,status,date:new Date().toISOString().slice(0,10),ts:Date.now()});
+    DB.set('crm:txns_gn',txns_gn); $(c==='gn'?'qp-gn':'qp-ng').value=''; toast('Added'); renderAll();
+  } else { const n=parseVal(text.match(/sent[^,]*(\d+)/i)?.[0]||text);
+    if(!n){toast('No amount');return;}
+    const clients_list=$('t-ng-client').querySelectorAll('option');
+    const client_phone=clients_list.length>1?clients_list[1].value:'';
+    if(!client_phone){toast('Add client first');return;}
+    const g=parseVal(text.match(/receive[^,]*(\d+)/i)?.[0]||text);
+    txns_ng.push({phone:client_phone,ngn:n,ghs:g,rate:rates.ng,status,date:new Date().toISOString().slice(0,10),ts:Date.now()});
+    DB.set('crm:txns_ng',txns_ng); $(c==='gn'?'qp-gn':'qp-ng').value=''; toast('Added'); renderAll();
+  }
+}
+function delTxn(c,ts){ if(!confirm('Delete?'))return;
+  if(c==='gn')txns_gn=txns_gn.filter(t=>t.ts!==ts);
+  else txns_ng=txns_ng.filter(t=>t.ts!==ts);
+  DB.set('crm:txns_'+c,c==='gn'?txns_gn:txns_ng); renderAll();
+}
+function renderTxns(c){ const txns=c==='gn'?txns_gn:txns_ng;
+  const q=($('t-'+c+'-search').value||'').toLowerCase();
+  const nm=p=>(clients.find(x=>x.phone===p)||{}).name||'(deleted)';
+  const list=txns.filter(t=>nm(t.phone).toLowerCase().includes(q)).sort((a,b)=>b.ts-a.ts);
+  const tb=$('t-'+c+'-rows');
+  if(!list.length){tb.innerHTML=`<tr><td colspan="7"><div class="empty">None</div></td></tr>`;return;}
+  const lab={ok:'Completed',warn:'Pending'};
+  const profitOf=t=>(t.status==='ok')?(margins[c]*(c==='gn'?t.ngn:t.ghs)/1000):0;
+  tb.innerHTML=list.map(t=>`<tr><td class="mono">${new Date(t.date).toLocaleDateString('en-GB')}</td>
+    <td class="nm">${nm(t.phone)}</td><td class="mono">${c==='gn'?'₵'+fmt(t.ghs):'₦'+fmt(t.ngn)}</td>
+    <td class="mono">${c==='gn'?'₦'+fmt(t.ngn):'₵'+fmt(t.ghs)}</td>
+    <td class="mono" style="color:var(--accent-orange);font-weight:700">₵${profitOf(t).toFixed(2)}</td>
+    <td><span class="pill ${t.status}">${lab[t.status]}</span></td>
+    <td><button class="act del" onclick="delTxn('${c}',${t.ts})" title="Delete">×</button></td></tr>`).join('');
+}
+function renderClientSelect(){ ['t-gn-client','t-ng-client'].forEach(id=>{
+  const s=$(id);
+  s.innerHTML = clients.length ? clients.map(c=>`<option value="${c.phone}">${c.name}</option>`).join('')
+    : '<option value="">Add client first</option>';
+});
+}
+function renderDash(){ const now=new Date();
+  const renderCorridor=(c,txns)=>{ const completed=txns.filter(t=>t.status==='ok');
+    const today=now.toISOString().slice(0,10);
+    const vol=completed.filter(t=>t.date===today).reduce((s,t)=>s+(c==='gn'?t.ghs:t.ngn),0);
+    const profit=completed.filter(t=>t.date===today).reduce((s,t)=>s+(margins[c]*(c==='gn'?t.ngn:t.ghs)/1000),0);
+    const cnt=completed.filter(t=>t.date===today).length;
+    return [
+      `<div class="card"><div class="lab">Today</div><div class="val">${cnt}</div><div class="sub">transfers</div></div>`,
+      `<div class="card"><div class="lab">Volume</div><div class="val">${c==='gn'?'₵':'₦'}${fmt(vol)}</div><div class="sub">sent</div></div>`,
+      `<div class="card"><div class="lab">Profit</div><div class="val" style="color:var(--accent-orange)">₵${profit.toFixed(2)}</div><div class="sub">earned</div></div>`
+    ].join('');
+  };
+  $('cards-gn').innerHTML=renderCorridor('gn',txns_gn);
+  $('cards-ng').innerHTML=renderCorridor('ng',txns_ng);
+}
+function renderAll(){ renderClients(); renderClientSelect(); renderTxns('gn'); renderTxns('ng'); renderDash(); renderActivity(); }
+function switchTab(tab){['gn','ng'].forEach(t=>{ $('tab-'+t).style.display='none'; document.querySelectorAll('.corridor-tab').forEach(b=>b.classList.remove('active')); });
+  $('tab-'+tab).style.display='block'; event.target.classList.add('active');}
+
+$('loginPass').addEventListener('keypress',e=>{ if(e.key==='Enter')attemptLogin(); });
+$('loginName').addEventListener('keypress',e=>{ if(e.key==='Enter')$('loginPass').focus(); });
+</script>
